@@ -17,7 +17,7 @@
     "n_trades": 1,
     "turnover": 1212.3085902399196
   },
-  "last_equity": 9998.181840040324,
+  "last_equity": 9999.69227281731,
   "peak_equity": 10000.0,
   "last_targets": {
     "BTC/USD": 0.0,
@@ -25,14 +25,14 @@
     "SOL/USD": 0.12123085902399196
   },
   "last_prices": {
-    "BTC/USD": 59762.0,
-    "ETH/USD": 1665.61,
-    "SOL/USD": 72.2
+    "BTC/USD": 59838.06,
+    "ETH/USD": 1665.56,
+    "SOL/USD": 72.29
   },
   "start_prices": {
     "BTC/USD": 59762.0,
     "ETH/USD": 1665.61,
     "SOL/USD": 72.2
   },
-  "last_update": "2026-12-02T06:35:37+00:00"
+  "last_update": "2026-12-02T06:53:40+00:00"
 }

@@ -4,13 +4,13 @@
 
 ## Paper account
 
-_Updated 2026-12-02 06:35 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
+_Updated 2026-12-02 06:53 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
 
 | | |
 |---|---|
-| **Balance** | **$9,998.01** |
-| Profit / loss | -$1.99 (-0.02%) |
-| If you'd just held BTC | +0.00% |
+| **Balance** | **$9,999.69** |
+| Profit / loss | -$0.31 (-0.00%) |
+| If you'd just held BTC | +0.12% |
 | Invested / cash | 12% / $8,786.48 |
 | Drop from peak | -0.0% |
 | Trades · fees | 1 · $1.21 |
@@ -20,7 +20,7 @@ _Updated 2026-12-02 06:35 UTC · runs automatically every day after 00:00 UTC ·
 
 | Coin | Value | Share | Gain |
 |---|--:|--:|--:|
-| SOL | $1,211.53 | 12% | -0.1% |
+| SOL | $1,213.21 | 12% | +0.1% |
 
 ### Today's signal
 
@@ -28,15 +28,17 @@ Trend = how many of the 5 moving averages (10, 20, 50, 100, 200 days) the price 
 
 | Coin | Price | Trend | Target |
 |---|--:|:-:|--:|
-| BTC | $59,762 | 0/5 up | 0% |
-| ETH | $1,665 | 0/5 up | 0% |
-| SOL | $72.19 | 2/5 up | 12% |
+| BTC | $59,835 | 0/5 up | 0% |
+| ETH | $1,666 | 0/5 up | 0% |
+| SOL | $72.29 | 2/5 up | 12% |
 
 ### Recent trades
 
 | Date | Action | Amount | Price |
 |---|---|--:|--:|
 | 2026-12-02 | Buy SOL | $1,212.31 | $72.24 |
+
+![Balance over time](state/equity.png)
 
 How it works and the backtest results are explained below.
 
