@@ -71,8 +71,16 @@ def breakout_position(closes: pd.DataFrame, p: StrategyParams) -> pd.DataFrame:
     hi_x, lo_x = _channels(closes, p.exit_days)
     pos = _latch(closes > hi_e, closes < lo_x)
     if p.allow_short:
-        pos = pos - _latch(closes < lo_e, closes > hi_x)
+        short = _latch(closes < lo_e, closes > hi_x)
+        if p.short_regime_days:
+            short = short.where(downtrend(closes, p.short_regime_days), 0.0)
+        pos = pos - short
     return pos
+
+
+def downtrend(closes: pd.DataFrame, days: int) -> pd.DataFrame:
+    """True while the close is below its `days`-day average (long-term downtrend)."""
+    return closes < closes.rolling(days, min_periods=days).mean()
 
 
 def breakout_weights(closes: pd.DataFrame, p: StrategyParams) -> pd.DataFrame:
@@ -139,7 +147,9 @@ def explain(p: StrategyParams) -> str:
                f"previous {p.exit_days} days.")
         if p.allow_short:
             txt += (f" Shorts (bets on a fall) when it closes below its lowest close of the previous "
-                    f"{p.entry_days} days, buys back above its highest close of the previous {p.exit_days}.")
+                    f"{p.entry_days} days, buys back above its highest close of the previous {p.exit_days}")
+            txt += (f", but only while the coin is below its {p.short_regime_days}-day average."
+                    if p.short_regime_days else ".")
         return txt + " Each coin in a trade gets an equal share."
     return (f"Holds more of a coin the more of its {len(p.lookbacks)} moving averages "
             f"({', '.join(map(str, p.lookbacks))} days) the price is above, less when it is volatile.")
@@ -165,7 +175,10 @@ def describe(closes: pd.DataFrame, p: StrategyParams, timeframe: str = "1d") -> 
             else:
                 txt = f"out, buys above {_px(s.tail(p.entry_days).max())}"
                 if p.allow_short:
-                    txt += f" or shorts below {_px(s.tail(p.entry_days).min())}"
+                    if p.short_regime_days and not (s.iloc[-1] < s.tail(p.short_regime_days).mean()):
+                        txt += f" (no shorts: above its {p.short_regime_days}-day average)"
+                    else:
+                        txt += f" or shorts below {_px(s.tail(p.entry_days).min())}"
         else:
             sc = trend_score(s, p.lookbacks).iloc[-1]
             txt = f"{round(sc * len(p.lookbacks))}/{len(p.lookbacks)} averages up"

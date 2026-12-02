@@ -1,0 +1,31 @@
+Yearly return / worst drop, after fees, slippage and borrowing costs
+
+                                                          2016-22 (choose) 2023-26 (unseen) last 12 months  trades/yr
+approach                                                                                                             
+20/10 long-only                                               +137% / -42%      +47% / -28%     -4% / -18%         35
+20/10 + shorts (current bot)                                  +111% / -55%      +11% / -57%    +27% / -28%         67
+Regime: 20/10 + shorts only in downtrends                     +128% / -55%      +27% / -44%    +23% / -28%         59
+Regime: longs only in uptrends, shorts only in downtrends     +114% / -48%      +20% / -44%    +36% / -21%         52
+Blend of 4 channel lengths, long-only                         +128% / -41%      +37% / -29%     -6% / -19%         90
+Blend of 4, shorts only in downtrends                         +114% / -50%      +23% / -49%    +25% / -27%        124
+Self-tuning: best of 12 over last 180 days                    +122% / -56%      +24% / -34%     +1% / -32%         45
+Self-tuning: best of 12 over last 365 days                     +95% / -63%      +34% / -36%    +20% / -27%         40
+Hold BTC                                                       +64% / -84%      +39% / -53%    -34% / -40%          0
+
+Self-tuning (180 days) switched 62 times; last picks:
+ts
+2026-02-07 00:00:00+00:00                 30/15 +shorts
+2026-05-08 00:00:00+00:00                 55/20 +shorts
+2026-06-07 00:00:00+00:00                 20/10 +shorts
+2026-08-06 00:00:00+00:00                    55/20 long
+2026-09-05 00:00:00+00:00                  15/7 +shorts
+2026-10-05 00:00:00+00:00    15/7 +shorts in downtrends
+
+Self-tuning (365 days) switched 44 times; last picks:
+ts
+2024-06-17 00:00:00+00:00       20/10 long
+2024-07-17 00:00:00+00:00       30/15 long
+2024-08-16 00:00:00+00:00       20/10 long
+2024-11-14 00:00:00+00:00       55/20 long
+2025-01-13 00:00:00+00:00       20/10 long
+2026-06-07 00:00:00+00:00    30/15 +shorts

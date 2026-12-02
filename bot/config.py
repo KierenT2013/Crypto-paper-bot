@@ -13,6 +13,7 @@ class StrategyParams:
     exit_days: int = 10              # breakout: sell below the lowest close of this many days
     min_history: int = 200           # breakout: days of history a coin needs before it can trade
     allow_short: bool = False        # breakout: also bet on falling prices (mirror-image rule)
+    short_regime_days: int = 0       # >0: only short while the close is below its average of this many days
     lookbacks: tuple[int, ...] = (10, 20, 50, 100, 200)
     target_vol: float = 0.50
     vol_span: int = 30
@@ -24,7 +25,7 @@ class StrategyParams:
     def warmup(self) -> int:
         """Bars needed before the strategy may take a position."""
         if self.name == "breakout":
-            return max(self.entry_days, self.min_history) + 1
+            return max(self.entry_days, self.min_history, self.short_regime_days) + 1
         return max(max(self.lookbacks), self.vol_span) + 1
 
 

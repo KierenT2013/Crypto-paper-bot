@@ -25,6 +25,9 @@ min_history = 200          # a coin needs this many days of history before it ca
 # Also bet on falling prices: short when the close is below the lowest close of the
 # previous entry_days, buy back when it is above the highest close of the previous exit_days.
 allow_short = true
+# Only short while the coin is below its average of this many days (long-term downtrend).
+# 0 = short any time. 200 beat always-on shorting in testing (research_adaptive.py).
+short_regime_days = 200
 
 # trend: fraction of moving averages (lookbacks) the price is above,
 # scaled by volatility.

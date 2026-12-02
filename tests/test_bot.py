@@ -252,3 +252,21 @@ def test_engine_with_shorts_matches_vectorised_returns_without_costs():
     r = closes.pct_change().fillna(0.0)
     vec = (1 + (w.shift(1).fillna(0.0) * r).sum(axis=1)).cumprod()
     np.testing.assert_allclose(res.equity.values, vec.values, rtol=1e-9)
+
+
+G = StrategyParams(name="breakout", entry_days=20, exit_days=10, min_history=50,
+                   allow_short=True, short_regime_days=100)
+
+
+def test_regime_shorts_only_in_downtrends_no_lookahead_and_live_parity():
+    _, closes = synthetic(n=900, seed=21)
+    full = breakout_weights(closes, G)
+    below = closes < closes.rolling(100).mean()
+    assert not ((full < 0) & ~below).any().any()            # never short above the 100-day average
+    assert (full < 0).any().any()
+    window = G.warmup + 200
+    for t in range(window, 900, 43):
+        pd.testing.assert_series_equal(breakout_weights(closes.iloc[: t + 1], G).iloc[-1],
+                                       full.iloc[t], check_names=False)
+        pd.testing.assert_series_equal(breakout_weights(closes.iloc[t + 1 - window: t + 1], G).iloc[-1],
+                                       full.iloc[t], check_names=False)
