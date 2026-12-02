@@ -4,13 +4,13 @@
 
 ## Paper account
 
-_Updated 2026-12-02 07:11 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
+_Updated 2026-12-02 07:12 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
 
 | | |
 |---|---|
-| **Balance** | **$9,989.59** |
-| Profit / loss | -$10.41 (-0.10%) |
-| If you'd just held BTC | -0.21% |
+| **Balance** | **$9,989.93** |
+| Profit / loss | -$10.07 (-0.10%) |
+| If you'd just held BTC | -0.22% |
 | Long / short | 0% / 67% of balance |
 | Drop from peak | -0.1% |
 | Trades · fees | 4 · $9.09 |
@@ -20,8 +20,8 @@ _Updated 2026-12-02 07:11 UTC · runs automatically every day after 00:00 UTC ·
 
 | Coin | Side | Size | Share | Gain |
 |---|---|--:|--:|--:|
-| BTC | Short | $3,332.33 | 33% | -0.0% |
-| ETH | Short | $3,332.88 | 33% | -0.0% |
+| BTC | Short | $3,331.97 | 33% | -0.0% |
+| ETH | Short | $3,332.90 | 33% | -0.0% |
 
 ### Today's signal
 
@@ -29,9 +29,9 @@ _Strategy: breakout._ Buys a coin when it closes above its highest close of the 
 
 | Coin | Price | Signal | Target |
 |---|--:|---|--:|
-| BTC | $59,636 | short, buys back above $61,190 | -33% |
+| BTC | $59,629 | short, buys back above $61,190 | -33% |
 | ETH | $1,661 | short, buys back above $1,721 | -33% |
-| SOL | $72.26 | out, buys above $81.62 or shorts below $68.72 | 0% |
+| SOL | $72.27 | out, buys above $81.62 or shorts below $68.72 | 0% |
 
 ### Recent trades
 
