@@ -4,39 +4,38 @@
 
 ## Paper account
 
-_Updated 2026-12-02 07:27 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
+_Updated 2026-12-02 07:30 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
 
 | | |
 |---|---|
-| **Balance** | **$9,975.47** |
-| Profit / loss | -$24.53 (-0.25%) |
+| **Balance** | **$9,965.01** |
+| Profit / loss | -$34.99 (-0.35%) |
 | If you'd just held BTC | +0.01% |
-| Long / short | 0% / 67% of balance |
-| Drop from peak | -0.2% |
-| Trades · fees | 4 · $9.11 |
+| Long / short | 0% / 0% of balance |
+| Drop from peak | -0.3% |
+| Trades · fees | 6 · $15.79 |
 | Started | 2026-12-02 with $10,000.00 |
 
 ### Holdings
 
-| Coin | Side | Size | Share | Gain |
-|---|---|--:|--:|--:|
-| BTC | Short | $3,339.79 | 33% | -0.3% |
-| ETH | Short | $3,339.52 | 33% | -0.2% |
+All cash: the strategy is waiting for a coin to break out or down.
 
 ### Today's signal
 
-_Strategy: breakout._ Buys a coin when it closes above its highest close of the previous 20 days, sells when it closes below its lowest close of the previous 10 days. Shorts (bets on a fall) when it closes below its lowest close of the previous 20 days, buys back above its highest close of the previous 10, but only while the coin is below its 200-day average. Each coin in a trade gets an equal share.
+_Strategy: breakout._ Buys a coin when it closes above its highest close of the previous 20 days, sells when it closes below its lowest close of the previous 10 days. Each coin in a trade gets an equal share.
 
 | Coin | Price | Signal | Target |
 |---|--:|---|--:|
-| BTC | $59,769 | short, buys back above $61,190 | -33% |
-| ETH | $1,664 | short, buys back above $1,721 | -33% |
-| SOL | $72.38 | out, buys above $81.62 or shorts below $68.72 | 0% |
+| BTC | $59,769 | out, buys above $71,370 | 0% |
+| ETH | $1,664 | out, buys above $2,017 | 0% |
+| SOL | $72.37 | out, buys above $81.62 | 0% |
 
 ### Recent trades
 
 | Date | Action | Amount | Price |
 |---|---|--:|--:|
+| 2026-12-02 | Buy ETH | $3,341.05 | $1,665 |
+| 2026-12-02 | Buy BTC | $3,342.04 | $59,810 |
 | 2026-12-02 | Sell ETH | $3,331.29 | $1,660 |
 | 2026-12-02 | Sell BTC | $3,331.29 | $59,617 |
 | 2026-12-02 | Sell SOL | $1,213.61 | $72.31 |
@@ -109,10 +108,10 @@ It trades about 45 times a year across the three coins. Orders fill at the next
 price with fees and slippage. The older trend + volatility strategy is still
 available: set `name = "trend"` in `config.toml`.
 
-### Shorting: only in downtrends (currently ON)
+### Shorting (available, currently OFF)
 
-With `allow_short = true` the bot also bets on falling prices with the mirror
-rule:
+The bot is long-only: the most profitable setup in every long test. With
+`allow_short = true` it also bets on falling prices with the mirror rule:
 
 - **Short** when the close is below the lowest close of the previous 20 days.
 - **Buy back** when the close is above the highest close of the previous 10 days.
@@ -133,9 +132,9 @@ output in `reports/research_adaptive_results.txt`):
 
 | Approach | 2016–22 | 2023–26 (unseen) | Last 12 months |
 |---|---:|---:|---:|
-| 20/10 long-only | **+137% / −42%** | **+47% / −28%** | −4% / −18% |
+| **20/10 long-only (running)** | **+137% / −42%** | **+47% / −28%** | −4% / −18% |
 | 20/10 + shorts always | +111% / −55% | +11% / −57% | +27% / −28% |
-| **20/10 + shorts only in downtrends (running)** | +128% / −55% | +27% / −44% | +23% / −28% |
+| 20/10 + shorts only in downtrends | +128% / −55% | +27% / −44% | +23% / −28% |
 | Longs only in uptrends, shorts only in downtrends | +114% / −48% | +20% / −44% | +36% / −21% |
 | Self-tuning: monthly switch to best of 12 setups (6-month lookback) | +122% / −56% | +24% / −34% | +1% / −32% |
 | Self-tuning (12-month lookback) | +95% / −63% | +34% / −36% | +20% / −27% |
@@ -147,10 +146,10 @@ output in `reports/research_adaptive_results.txt`):
   just worked.
 - **The downtrend rule is the one adaptive idea that helped.** It beats
   always-on shorting in every period except the last 12 months (+23% vs +27%).
-- **Why the account runs downtrend shorts:** the goal was the most profit in
-  today's falling market. It made +23% over the last 12 months against −4% for
-  long-only, while giving up less than always-on shorting when markets turn.
-  For the best long-run result, set `allow_short = false`.
+- **Why the account runs long-only:** it made the most in both the period used
+  to choose and the unseen period. Its weak spot is a falling market, where it
+  waits in cash (−4% in the last 12 months). For income in a downtrend, set
+  `allow_short = true` with `short_regime_days = 200`.
 
 ## How it was chosen
 
@@ -231,7 +230,7 @@ slippage on every trade (`python main.py backtest`).
 | `universe.symbols` | BTC, ETH, SOL /USD | pairs as the exchange names them (e.g. `BTC/USDT` on Binance) |
 | `strategy.name` | `breakout` | `breakout` or `trend` |
 | `strategy.entry_days` / `exit_days` | 20 / 10 | breakout channel lengths |
-| `strategy.allow_short` | `true` | also short on breakdowns (see "Shorting" above) |
+| `strategy.allow_short` | `false` | also short on breakdowns (see "Shorting" above) |
 | `strategy.short_regime_days` | 200 | only short below this-day average; 0 = short any time |
 | `costs.short_borrow_rate` | 0.10 | yearly borrowing cost charged on short positions |
 | `strategy.lookbacks`, `target_vol` | 10–200, 0.50 | trend strategy settings |

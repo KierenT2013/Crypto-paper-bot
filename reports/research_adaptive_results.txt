@@ -3,7 +3,7 @@ Yearly return / worst drop, after fees, slippage and borrowing costs
                                                           2016-22 (choose) 2023-26 (unseen) last 12 months  trades/yr
 approach                                                                                                             
 20/10 long-only                                               +137% / -42%      +47% / -28%     -4% / -18%         35
-20/10 + shorts (current bot)                                  +111% / -55%      +11% / -57%    +27% / -28%         67
+20/10 + shorts always                                         +111% / -55%      +11% / -57%    +27% / -28%         67
 Regime: 20/10 + shorts only in downtrends                     +128% / -55%      +27% / -44%    +23% / -28%         59
 Regime: longs only in uptrends, shorts only in downtrends     +114% / -48%      +20% / -44%    +36% / -21%         52
 Blend of 4 channel lengths, long-only                         +128% / -41%      +37% / -29%     -6% / -19%         90

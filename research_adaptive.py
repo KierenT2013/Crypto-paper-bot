@@ -89,7 +89,7 @@ def main():
 
     tests = {
         "20/10 long-only": cands["20/10 long"],
-        "20/10 + shorts (current bot)": cands["20/10 +shorts"],
+        "20/10 + shorts always": cands["20/10 +shorts"],
         "Regime: 20/10 + shorts only in downtrends": cands["20/10 +shorts in downtrends"],
         "Regime: longs only in uptrends, shorts only in downtrends": gated_weights(closes, 20, 10, "gated_both"),
         "Blend of 4 channel lengths, long-only": sum(cands[f"{e}/{x} long"] for e, x in CHANNELS) / 4,
@@ -113,10 +113,24 @@ def main():
                          ("last 12 months", end - pd.DateOffset(months=12), None))},
                      "trades/yr": int((w.diff().abs() > 1e-9).sum(axis=1).loc[START:].sum()
                                       / (len(w.loc[START:]) / PPY))})
+    numeric = []
+    for name, w in tests.items():
+        ret = net_returns(w, r).loc[START:]
+        row = {"approach": name}
+        for key, a, b in (("choose", None, "2022-12-31"), ("unseen", "2023-01-01", None),
+                          ("last12", end - pd.DateOffset(months=12), None)):
+            row[f"{key}_yearly"], row[f"{key}_drop"] = stats(ret, a, b)
+        numeric.append(row)
     btc = closes["BTC/USD"].pct_change().fillna(0.0).loc[START:]
     rows.append({"approach": "Hold BTC", **{lab: "{:+.0%} / {:.0%}".format(*stats(btc, a, b)) for lab, a, b in (
         ("2016-22 (choose)", None, "2022-12-31"), ("2023-26 (unseen)", "2023-01-01", None),
         ("last 12 months", end - pd.DateOffset(months=12), None))}, "trades/yr": 0})
+    row = {"approach": "Hold BTC"}
+    for key, a, b in (("choose", None, "2022-12-31"), ("unseen", "2023-01-01", None),
+                      ("last12", end - pd.DateOffset(months=12), None)):
+        row[f"{key}_yearly"], row[f"{key}_drop"] = stats(btc, a, b)
+    numeric.append(row)
+    pd.DataFrame(numeric).to_csv("reports/research_adaptive.csv", index=False)
     pd.set_option("display.width", 220)
     pd.set_option("display.max_colwidth", 60)
     print("Yearly return / worst drop, after fees, slippage and borrowing costs\n")
