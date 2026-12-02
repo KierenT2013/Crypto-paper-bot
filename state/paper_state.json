@@ -3,7 +3,7 @@
   "starting_cash": 10000.0,
   "last_bar": "2026-12-01T00:00:00+00:00",
   "broker": {
-    "cash": 16654.782212678034,
+    "cash": 16654.780986693222,
     "fee_rate": 0.001,
     "slippage": 0.0005,
     "positions": {
@@ -17,12 +17,12 @@
       }
     },
     "fees_paid": 9.088507650788177,
-    "realized_pnl": -7.803831101516661,
+    "realized_pnl": -7.805057086328056,
     "n_trades": 4,
     "turnover": 9088.507650788179,
-    "borrow_paid": 0.019749979519474246
+    "borrow_paid": 0.020975964330869772
   },
-  "last_equity": 9976.694115895538,
+  "last_equity": 9975.404968889272,
   "peak_equity": 10000.0,
   "last_targets": {
     "BTC/USD": -0.3333333333333333,
@@ -30,15 +30,15 @@
     "SOL/USD": 0.0
   },
   "last_prices": {
-    "BTC/USD": 59754.93,
-    "ETH/USD": 1664.0,
-    "SOL/USD": 72.34
+    "BTC/USD": 59769.36,
+    "ETH/USD": 1664.24,
+    "SOL/USD": 72.38
   },
   "start_prices": {
     "BTC/USD": 59762.0,
     "ETH/USD": 1665.61,
     "SOL/USD": 72.2
   },
-  "last_update": "2026-12-02T07:26:53+00:00",
-  "last_borrow_charge": "2026-12-02T07:26:53+00:00"
+  "last_update": "2026-12-02T07:27:50+00:00",
+  "last_borrow_charge": "2026-12-02T07:27:50+00:00"
 }
