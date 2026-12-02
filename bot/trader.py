@@ -61,7 +61,7 @@ class PaperTrader:
 
     # ------------------------------------------------------------- data --
     def _symbols(self, broker: PaperBroker) -> list[str]:
-        held = [s for s, p in broker.positions.items() if p.qty > 0]
+        held = list(broker.open_positions())
         return list(dict.fromkeys([*self.cfg.symbols, *held]))
 
     def _closes(self, symbols: list[str]) -> pd.DataFrame:
@@ -114,6 +114,15 @@ class PaperTrader:
             self.state["last_bar"] = last_bar
             self.state["last_targets"] = targets
 
+        now = datetime.now(timezone.utc)
+        last_charge = self.state.get("last_borrow_charge")
+        if last_charge:
+            years = (now - datetime.fromisoformat(last_charge)).total_seconds() / (365 * 86400)
+            cost = broker.charge_borrow(prices, years, self.cfg.costs.short_borrow_rate)
+            if cost > 0:
+                log.info("Short borrowing cost %.2f", cost)
+        self.state["last_borrow_charge"] = now.isoformat(timespec="seconds")
+
         eq = broker.equity(prices)
         self.state["last_equity"] = eq
         self.state["peak_equity"] = max(self.state.get("peak_equity", eq), eq)
@@ -123,12 +132,12 @@ class PaperTrader:
         bench = self.benchmark_symbol()
         append_csv(self.cfg.path(self.cfg.equity_file), [{
             "ts": utcnow(), "equity": round(eq, 2), "cash": round(broker.cash, 2),
-            "exposure": round(sum(broker.weights(prices).values()), 4),
+            "exposure": round(sum(abs(w) for w in broker.weights(prices).values()), 4),
             "bench_price": prices.get(bench)}])
         self._save(broker)
         log.info("Equity %.2f %s (%+.2f%% since start) | cash %.2f | exposure %.0f%%",
                  eq, self.cfg.quote, (eq / self.state["starting_cash"] - 1) * 100, broker.cash,
-                 sum(broker.weights(prices).values()) * 100)
+                 sum(abs(w) for w in broker.weights(prices).values()) * 100)
         return fills
 
     def run_forever(self) -> None:
@@ -166,12 +175,12 @@ class PaperTrader:
         ]
         w = broker.weights(prices)
         for s, p in broker.positions.items():
-            if p.qty <= 0:
+            if abs(p.qty) <= 1e-12:
                 continue
             val = p.qty * prices[s]
             lines.append(f"{s:<10}{p.qty:>14.6f}{prices[s]:>12,.2f}{val:>12,.2f}{w[s]:>8.1%}"
                          f"{p.avg_cost:>12,.2f}{(prices[s] / p.avg_cost - 1):>+10.1%}")
-        if not any(p.qty > 0 for p in broker.positions.values()):
+        if not broker.open_positions():
             lines.append("(flat: no open positions)")
         closes = self._closes([s for s in self.cfg.symbols])
         lines += ["", f"Current signal ({self.cfg.strategy.name}, last closed bar):",

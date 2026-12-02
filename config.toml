@@ -22,6 +22,9 @@ name = "breakout"
 entry_days = 20
 exit_days = 10
 min_history = 200          # a coin needs this many days of history before it can be traded
+# Also bet on falling prices: short when the close is below the lowest close of the
+# previous entry_days, buy back when it is above the highest close of the previous exit_days.
+allow_short = true
 
 # trend: fraction of moving averages (lookbacks) the price is above,
 # scaled by volatility.
@@ -37,6 +40,7 @@ rebalance_threshold = 0.05 # skip trades smaller than 5% of equity (fee control)
 [costs]
 fee_rate = 0.0010   # 0.10% per side. Coinbase retail taker is far higher: set to your real tier.
 slippage = 0.0005   # 0.05% adverse price on every fill
+short_borrow_rate = 0.10  # yearly cost of borrowing coins to short (margin interest / futures funding)
 
 [paper]
 starting_cash = 10000.0

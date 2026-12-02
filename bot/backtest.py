@@ -40,6 +40,7 @@ def run(name: str, opens: pd.DataFrame, closes: pd.DataFrame, weights: pd.DataFr
     broker = PaperBroker(cash=cfg.starting_cash, fee_rate=cfg.costs.fee_rate,
                          slippage=cfg.costs.slippage)
     idx = closes.index if start is None else closes.index[closes.index >= pd.Timestamp(start, tz="UTC")]
+    ppy = PERIODS_PER_YEAR.get(cfg.timeframe, 365)
     eq, expo, fills = [], [], []
     pending: dict[str, float] | None = None
 
@@ -49,7 +50,7 @@ def run(name: str, opens: pd.DataFrame, closes: pd.DataFrame, weights: pd.DataFr
         c = {s: float(v) for s, v in closes.loc[ts].items() if pd.notna(v) and v > 0}
         # A held coin with no price today (halted / delisted) can't be traded:
         # it is valued at its last real price and left alone.
-        stuck = {s: last[s] for s, p in broker.positions.items() if p.qty > 0 and s not in c}
+        stuck = {s: last[s] for s in broker.open_positions() if s not in c}
         if pending is not None:
             px = o | {s: c[s] for s in c if s not in o}
             tgt = dict(pending)
@@ -58,9 +59,10 @@ def run(name: str, opens: pd.DataFrame, closes: pd.DataFrame, weights: pd.DataFr
                 tgt |= {s: w_now[s] for s in stuck}
             fills += broker.rebalance(ts.isoformat(), tgt, px | stuck, threshold)
         last.update(c)
+        broker.charge_borrow(c | stuck, 1 / ppy, cfg.costs.short_borrow_rate)
         e = broker.equity(c | stuck)
         eq.append(e)
-        expo.append(sum(broker.weights(c | stuck).values()))
+        expo.append(sum(abs(v) for v in broker.weights(c | stuck).values()))
         pending = {s: float(w) for s, w in weights.loc[ts].items() if s in c}
 
     fdf = pd.DataFrame([f.__dict__ for f in fills])
@@ -177,7 +179,7 @@ def plot(results: dict[str, BacktestResult], cfg: Config, path) -> None:
     ax1.set_title(f"Backtest '{cfg.strategy.name}' on {', '.join(s.split('/')[0] for s in cfg.symbols)}  |  fee {cfg.costs.fee_rate:.2%} + "
                   f"slippage {cfg.costs.slippage:.2%} per trade  |  dashed line = out-of-sample start")
     ax2.set_ylabel("Drawdown %")
-    ax3.set_ylabel("Exposure %")
+    ax3.set_ylabel("Invested %\n(long + short)")
     ax3.set_ylim(0, 105)
     fig.tight_layout()
     fig.savefig(path, dpi=130)

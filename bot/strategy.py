@@ -42,21 +42,37 @@ def _active(closes: pd.DataFrame, warmup: int):
 
 
 def _caps(w: pd.DataFrame, p: StrategyParams) -> pd.DataFrame:
-    w = w.clip(lower=0.0, upper=p.max_asset_weight)
-    gross = w.sum(axis=1)
+    w = w.clip(lower=-p.max_asset_weight, upper=p.max_asset_weight)
+    gross = w.abs().sum(axis=1)
     scale = (p.max_gross / gross).where(gross > p.max_gross, 1.0)
     return w.mul(scale, axis=0)
 
 
 # ---------------------------------------------------------------- breakout --
-def breakout_position(closes: pd.DataFrame, p: StrategyParams) -> pd.DataFrame:
-    """1.0 while a coin is 'in' (after an entry breakout), 0.0 otherwise."""
-    hi = closes.rolling(p.entry_days, min_periods=p.entry_days).max().shift(1)
-    lo = closes.rolling(p.exit_days, min_periods=p.exit_days).min().shift(1)
-    pos = pd.DataFrame(np.nan, index=closes.index, columns=closes.columns)
-    pos[closes > hi] = 1.0
-    pos[closes < lo] = 0.0
+def _latch(on: pd.DataFrame, off: pd.DataFrame) -> pd.DataFrame:
+    pos = pd.DataFrame(np.nan, index=on.index, columns=on.columns)
+    pos[on] = 1.0
+    pos[off] = 0.0
     return pos.ffill().fillna(0.0)
+
+
+def _channels(closes: pd.DataFrame, n: int):
+    r = closes.rolling(n, min_periods=n)
+    return r.max().shift(1), r.min().shift(1)        # previous n closes, excluding today
+
+
+def breakout_position(closes: pd.DataFrame, p: StrategyParams) -> pd.DataFrame:
+    """+1 while long, -1 while short (if allowed), 0 when out.
+
+    Long:  in when close > highest of previous entry_days, out when close < lowest of previous exit_days.
+    Short: in when close < lowest of previous entry_days, out when close > highest of previous exit_days.
+    The two can never be on together: a short entry is also a long exit, and vice versa."""
+    hi_e, lo_e = _channels(closes, p.entry_days)
+    hi_x, lo_x = _channels(closes, p.exit_days)
+    pos = _latch(closes > hi_e, closes < lo_x)
+    if p.allow_short:
+        pos = pos - _latch(closes < lo_e, closes > hi_x)
+    return pos
 
 
 def breakout_weights(closes: pd.DataFrame, p: StrategyParams) -> pd.DataFrame:
@@ -118,9 +134,13 @@ def latest_targets(closes: pd.DataFrame, p: StrategyParams, timeframe: str = "1d
 
 def explain(p: StrategyParams) -> str:
     if p.name == "breakout":
-        return (f"Buys a coin when it closes above its highest close of the previous "
-                f"{p.entry_days} days, sells when it closes below its lowest close of the "
-                f"previous {p.exit_days} days. Each coin that is in gets an equal share.")
+        txt = (f"Buys a coin when it closes above its highest close of the previous "
+               f"{p.entry_days} days, sells when it closes below its lowest close of the "
+               f"previous {p.exit_days} days.")
+        if p.allow_short:
+            txt += (f" Shorts (bets on a fall) when it closes below its lowest close of the previous "
+                    f"{p.entry_days} days, buys back above its highest close of the previous {p.exit_days}.")
+        return txt + " Each coin in a trade gets an equal share."
     return (f"Holds more of a coin the more of its {len(p.lookbacks)} moving averages "
             f"({', '.join(map(str, p.lookbacks))} days) the price is above, less when it is volatile.")
 
@@ -137,10 +157,15 @@ def describe(closes: pd.DataFrame, p: StrategyParams, timeframe: str = "1d") -> 
             rows.append({"symbol": sym, "close": last, "signal": "not enough history yet"})
             continue
         if p.name == "breakout":
-            if pos[sym].iloc[-1] > 0:
-                txt = f"in, sells below {_px(s.tail(p.exit_days).min())}"
+            state = pos[sym].iloc[-1]
+            if state > 0:
+                txt = f"long, sells below {_px(s.tail(p.exit_days).min())}"
+            elif state < 0:
+                txt = f"short, buys back above {_px(s.tail(p.exit_days).max())}"
             else:
                 txt = f"out, buys above {_px(s.tail(p.entry_days).max())}"
+                if p.allow_short:
+                    txt += f" or shorts below {_px(s.tail(p.entry_days).min())}"
         else:
             sc = trend_score(s, p.lookbacks).iloc[-1]
             txt = f"{round(sc * len(p.lookbacks))}/{len(p.lookbacks)} averages up"

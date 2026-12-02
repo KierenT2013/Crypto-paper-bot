@@ -4,36 +4,41 @@
 
 ## Paper account
 
-_Updated 2026-12-02 07:05 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
+_Updated 2026-12-02 07:11 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
 
 | | |
 |---|---|
-| **Balance** | **$9,998.88** |
-| Profit / loss | -$1.12 (-0.01%) |
-| If you'd just held BTC | -0.01% |
-| Invested / cash | 0% / $9,998.88 |
-| Drop from peak | -0.0% |
-| Trades · fees | 2 · $2.43 |
+| **Balance** | **$9,989.59** |
+| Profit / loss | -$10.41 (-0.10%) |
+| If you'd just held BTC | -0.21% |
+| Long / short | 0% / 67% of balance |
+| Drop from peak | -0.1% |
+| Trades · fees | 4 · $9.09 |
 | Started | 2026-12-02 with $10,000.00 |
 
 ### Holdings
 
-All cash: the strategy is waiting for a coin to break out.
+| Coin | Side | Size | Share | Gain |
+|---|---|--:|--:|--:|
+| BTC | Short | $3,332.33 | 33% | -0.0% |
+| ETH | Short | $3,332.88 | 33% | -0.0% |
 
 ### Today's signal
 
-_Strategy: breakout._ Buys a coin when it closes above its highest close of the previous 20 days, sells when it closes below its lowest close of the previous 10 days. Each coin that is in gets an equal share.
+_Strategy: breakout._ Buys a coin when it closes above its highest close of the previous 20 days, sells when it closes below its lowest close of the previous 10 days. Shorts (bets on a fall) when it closes below its lowest close of the previous 20 days, buys back above its highest close of the previous 10. Each coin in a trade gets an equal share.
 
 | Coin | Price | Signal | Target |
 |---|--:|---|--:|
-| BTC | $59,756 | out, buys above $71,370 | 0% |
-| ETH | $1,664 | out, buys above $2,017 | 0% |
-| SOL | $72.33 | out, buys above $81.62 | 0% |
+| BTC | $59,636 | short, buys back above $61,190 | -33% |
+| ETH | $1,661 | short, buys back above $1,721 | -33% |
+| SOL | $72.26 | out, buys above $81.62 or shorts below $68.72 | 0% |
 
 ### Recent trades
 
 | Date | Action | Amount | Price |
 |---|---|--:|--:|
+| 2026-12-02 | Sell ETH | $3,331.29 | $1,660 |
+| 2026-12-02 | Sell BTC | $3,331.29 | $59,617 |
 | 2026-12-02 | Sell SOL | $1,213.61 | $72.31 |
 | 2026-12-02 | Buy SOL | $1,212.31 | $72.24 |
 
@@ -104,6 +109,34 @@ It trades about 45 times a year across the three coins. Orders fill at the next
 price with fees and slippage. The older trend + volatility strategy is still
 available: set `name = "trend"` in `config.toml`.
 
+### Shorting (currently ON)
+
+With `allow_short = true` the bot also bets on falling prices with the mirror
+rule:
+
+- **Short** when the close is below the lowest close of the previous 20 days.
+- **Buy back** when the close is above the highest close of the previous 10 days.
+
+Short positions are simulated like a margin account or perpetual future. The
+sale proceeds are held as cash, and a 10% a year borrowing cost
+(`short_borrow_rate`) is charged on the short value.
+
+**What the backtest says** (BTC + ETH + SOL, 0.1% fees + 10% a year borrowing):
+
+| | Long only | Long + short |
+|---|---:|---:|
+| 2023–2026 (unseen), yearly | **+48%** | +10% |
+| 2023–2026 worst drop | **−28%** | −57% |
+| Whole 2016–2026, yearly | **+99%** | +66% |
+| Last 12 months (bear market) | −4% | about +28% |
+| Trades in 10 years | 448 | 1,266 |
+
+Shorting helps in a falling market like 2026 and in 2018 (+103% vs −2%). It
+loses more in choppy or rising markets: 2025 was −40%, and 2024 was +5% vs
++45%. Every setting from 10/5 to 55/20 days gave the same picture, at 4–14% a
+year with 50–65% worst drops in 2023–2026. To go back to long-only, set
+`allow_short = false` and run `python main.py paper --once --force`.
+
 ## How it was chosen
 
 `research.py` compares 10 standard strategy types plus two buy-and-hold
@@ -139,7 +172,7 @@ Full output is in `reports/research_results.txt`. What it found:
   sticks to BTC, ETH and SOL.
 - **Dip-buying doesn't work here.** RSI-2 made about 0–5% a year.
 
-## Backtest results (breakout 20/10, BTC + ETH + SOL)
+## Backtest results (breakout 20/10 long-only, BTC + ETH + SOL)
 
 Coinbase daily data from July 2016 to November 2026, with 0.10% fee + 0.05%
 slippage on every trade (`python main.py backtest`).
@@ -183,6 +216,8 @@ slippage on every trade (`python main.py backtest`).
 | `universe.symbols` | BTC, ETH, SOL /USD | pairs as the exchange names them (e.g. `BTC/USDT` on Binance) |
 | `strategy.name` | `breakout` | `breakout` or `trend` |
 | `strategy.entry_days` / `exit_days` | 20 / 10 | breakout channel lengths |
+| `strategy.allow_short` | `true` | also short on breakdowns (see "Shorting" above) |
+| `costs.short_borrow_rate` | 0.10 | yearly borrowing cost charged on short positions |
 | `strategy.lookbacks`, `target_vol` | 10–200, 0.50 | trend strategy settings |
 | `strategy.max_asset_weight` / `max_gross` | 0.5 / 1.0 | caps per coin and in total |
 | `strategy.rebalance_threshold` | 0.05 | skip changes under 5% of equity (or 25% of the position) |

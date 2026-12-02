@@ -46,20 +46,24 @@ def render(trader, chart_rel: str = "state/equity.png", has_chart: bool = False)
            f"| Profit / loss | {_money(eq - start)} ({eq / start - 1:+.2%}) |"]
     if sp:
         out.append(f"| If you'd just held {_coin(bench)} | {prices[bench] / sp - 1:+.2%} |")
-    out += [f"| Invested / cash | {sum(broker.weights(prices).values()):.0%} / {_money(broker.cash)} |",
+    w_all = broker.weights(prices)
+    longs = sum(v for v in w_all.values() if v > 0)
+    shorts = -sum(v for v in w_all.values() if v < 0)
+    out += [f"| Long / short | {longs:.0%} / {shorts:.0%} of balance |",
             f"| Drop from peak | {eq / peak - 1:.1%} |",
-            f"| Trades · fees | {broker.n_trades} · {_money(broker.fees_paid)} |",
+            f"| Trades · fees | {broker.n_trades} · {_money(broker.fees_paid + broker.borrow_paid)} |",
             f"| Started | {since} with {_money(start)} |", ""]
 
-    held = [(s, p) for s, p in broker.positions.items() if p.qty > 0]
+    held = list(broker.open_positions().items())
     out += ["### Holdings", ""]
     if held:
         w = broker.weights(prices)
-        out += ["| Coin | Value | Share | Gain |", "|---|--:|--:|--:|"]
-        out += [f"| {_coin(s)} | {_money(p.qty * prices[s])} | {w[s]:.0%} | "
-                f"{prices[s] / p.avg_cost - 1:+.1%} |" for s, p in held]
+        out += ["| Coin | Side | Size | Share | Gain |", "|---|---|--:|--:|--:|"]
+        out += [f"| {_coin(s)} | {'Long' if p.qty > 0 else 'Short'} | {_money(abs(p.qty) * prices[s])} | "
+                f"{abs(w[s]):.0%} | {(prices[s] / p.avg_cost - 1) * (1 if p.qty > 0 else -1):+.1%} |"
+                for s, p in held]
     else:
-        out.append("All cash: the strategy is waiting for a coin to break out.")
+        out.append("All cash: the strategy is waiting for a coin to break out or down.")
     out.append("")
 
     closes = trader._closes(list(cfg.symbols))

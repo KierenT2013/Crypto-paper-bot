@@ -188,3 +188,67 @@ def test_breakout_rules_on_a_known_path():
     assert w == [0, 0, 0.5, 0.5, 0.5, 0, 0, 0]   # 0.5 = default per-coin cap
     d = describe(c, p)
     assert d.loc["X/USD", "signal"].startswith("out, buys above")
+
+
+# ------------------------------------------------------------- shorting --
+def test_short_profits_when_price_falls_and_accounts_exactly():
+    b = PaperBroker(cash=1_000, fee_rate=0.0, slippage=0.0)
+    b.rebalance("t0", {"X": -0.5}, {"X": 100.0})          # short $500 worth
+    assert b.positions["X"].qty == pytest.approx(-5.0)
+    assert b.cash == pytest.approx(1_500.0)                # sale proceeds held as cash
+    assert b.equity({"X": 80.0}) == pytest.approx(1_100.0)  # price -20% -> +$100
+    b.rebalance("t1", {"X": 0.0}, {"X": 80.0})
+    assert b.positions["X"].qty == 0 and b.cash == pytest.approx(1_100.0)
+    assert b.realized_pnl == pytest.approx(100.0)
+
+
+def test_flip_long_to_short_in_one_rebalance():
+    b = PaperBroker(cash=1_000, fee_rate=0.001, slippage=0.0)
+    b.rebalance("t0", {"X": 0.5}, {"X": 10.0})
+    fills = b.rebalance("t1", {"X": -0.5}, {"X": 10.0})
+    assert [f.side for f in fills] == ["sell", "sell"]       # close the long, then open the short
+    assert b.positions["X"].qty < 0
+    assert b.weights({"X": 10.0})["X"] == pytest.approx(-0.5, abs=0.002)
+
+
+def test_borrow_cost_charged_on_shorts_only():
+    b = PaperBroker(cash=1_000, fee_rate=0.0, slippage=0.0)
+    b.rebalance("t0", {"X": -0.5, "Y": 0.4}, {"X": 100.0, "Y": 10.0})
+    cost = b.charge_borrow({"X": 100.0, "Y": 10.0}, years=1.0, annual_rate=0.10)
+    assert cost == pytest.approx(50.0)                     # 10% of the $500 short only
+
+
+S = StrategyParams(name="breakout", entry_days=20, exit_days=10, min_history=50, allow_short=True)
+
+
+def test_short_breakout_no_lookahead_and_live_parity():
+    _, closes = synthetic(n=900, seed=11)
+    full = breakout_weights(closes, S)
+    assert (full < 0).any().any() and (full > 0).any().any()
+    window = S.warmup + 200
+    for t in range(window, 900, 41):
+        pd.testing.assert_series_equal(breakout_weights(closes.iloc[: t + 1], S).iloc[-1],
+                                       full.iloc[t], check_names=False)
+        pd.testing.assert_series_equal(breakout_weights(closes.iloc[t + 1 - window: t + 1], S).iloc[-1],
+                                       full.iloc[t], check_names=False)
+
+
+def test_short_breakout_rules_on_a_known_path():
+    idx = pd.date_range("2022-01-01", periods=8, freq="D", tz="UTC")
+    c = pd.DataFrame({"X/USD": [10, 9, 8, 7, 8, 9, 11, 10.0]}, index=idx)
+    p = StrategyParams(name="breakout", entry_days=2, exit_days=2, min_history=1, allow_short=True)
+    w = breakout_weights(c, p)["X/USD"].tolist()
+    # short when the close falls below the prior 2 closes (bar 2); at bar 5 the close beats the
+    # prior 2 closes, which (entry == exit window here) both covers the short and goes long
+    assert w == [0, 0, -0.5, -0.5, -0.5, 0.5, 0.5, 0.5]
+    assert describe(c, p).loc["X/USD", "signal"].startswith("long")
+
+
+def test_engine_with_shorts_matches_vectorised_returns_without_costs():
+    opens, closes = synthetic(n=500, seed=13)
+    w = breakout_weights(closes, S)
+    cfg = Config(starting_cash=1.0).with_costs(fee_rate=0.0, slippage=0.0, short_borrow_rate=0.0)
+    res = run("t", opens, closes, w, cfg, threshold=0.0)
+    r = closes.pct_change().fillna(0.0)
+    vec = (1 + (w.shift(1).fillna(0.0) * r).sum(axis=1)).cumprod()
+    np.testing.assert_allclose(res.equity.values, vec.values, rtol=1e-9)

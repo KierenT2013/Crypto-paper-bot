@@ -12,6 +12,7 @@ class StrategyParams:
     entry_days: int = 20             # breakout: buy above the highest close of this many days
     exit_days: int = 10              # breakout: sell below the lowest close of this many days
     min_history: int = 200           # breakout: days of history a coin needs before it can trade
+    allow_short: bool = False        # breakout: also bet on falling prices (mirror-image rule)
     lookbacks: tuple[int, ...] = (10, 20, 50, 100, 200)
     target_vol: float = 0.50
     vol_span: int = 30
@@ -31,6 +32,7 @@ class StrategyParams:
 class Costs:
     fee_rate: float = 0.0010
     slippage: float = 0.0005
+    short_borrow_rate: float = 0.10  # yearly cost of borrowing coins to short, on the short value
 
 
 @dataclass(frozen=True)
