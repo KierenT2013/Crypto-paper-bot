@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .strategy import explain_latest, latest_targets
+from .strategy import describe, explain, latest_targets
 
 START, END = "<!-- STATUS:START -->", "<!-- STATUS:END -->"
 
@@ -59,21 +59,17 @@ def render(trader, chart_rel: str = "state/equity.png", has_chart: bool = False)
         out += [f"| {_coin(s)} | {_money(p.qty * prices[s])} | {w[s]:.0%} | "
                 f"{prices[s] / p.avg_cost - 1:+.1%} |" for s, p in held]
     else:
-        out.append("All cash: no coin is in an uptrend right now.")
+        out.append("All cash: the strategy is waiting for a coin to break out.")
     out.append("")
 
     closes = trader._closes(list(cfg.symbols))
-    sig = explain_latest(closes, cfg.strategy, cfg.timeframe)
+    sig = describe(closes, cfg.strategy, cfg.timeframe)
     tgt = latest_targets(closes, cfg.strategy, cfg.timeframe)
-    n = len(cfg.strategy.lookbacks)
-    out += ["### Today's signal", "",
-            f"Trend = how many of the {n} moving averages "
-            f"({', '.join(map(str, cfg.strategy.lookbacks))} days) the price is above.", "",
-            "| Coin | Price | Trend | Target |", "|---|--:|:-:|--:|"]
+    out += ["### Today's signal", "", f"_Strategy: {cfg.strategy.name}._ {explain(cfg.strategy)}", "",
+            "| Coin | Price | Signal | Target |", "|---|--:|---|--:|"]
     for s in cfg.symbols:
         r = sig.loc[s]
-        trend = "n/a" if pd.isna(r["trend_score"]) else f"{round(r['trend_score'] * n)}/{n} up"
-        out.append(f"| {_coin(s)} | {_price(prices.get(s, r['close']))} | {trend} | {tgt.get(s, 0):.0%} |")
+        out.append(f"| {_coin(s)} | {_price(prices.get(s, r['close']))} | {r['signal']} | {tgt.get(s, 0):.0%} |")
     out.append("")
 
     tf = cfg.path(cfg.trades_file)

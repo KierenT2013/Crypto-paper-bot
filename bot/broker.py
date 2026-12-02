@@ -90,11 +90,13 @@ class PaperBroker:
         return Fill(ts, sym, "sell", qty, px, notional, fee, pnl, tw)
 
     def rebalance(self, ts: str, targets: dict[str, float], prices: dict[str, float],
-                  threshold: float = 0.0) -> list[Fill]:
+                  threshold: float = 0.0, rel_threshold: float = 0.25) -> list[Fill]:
         """Move the book toward `targets` (symbol -> fraction of equity).
 
-        * Trades smaller than `threshold` * equity are skipped (fee control),
-          except that a target of 0 always closes the whole position.
+        * A change is skipped (fee control) when it is smaller than BOTH
+          `threshold` of equity and `rel_threshold` of the position's own size,
+          so small positions in a many-coin portfolio can still be opened and
+          adjusted. A target of 0 always closes the whole position.
         * Sells run before buys so the cash is there to fund them.
         * Symbols without a price are left untouched.
         """
@@ -114,7 +116,7 @@ class PaperBroker:
             delta = tw * eq - cur_val
             if tw == 0.0 and cur_val > 0:
                 sells.append((s, self.positions[s].qty, tw))
-            elif abs(delta) < threshold * eq:
+            elif abs(delta) < min(threshold * eq, rel_threshold * max(tw * eq, cur_val)):
                 continue
             elif delta < 0:
                 sells.append((s, -delta / prices[s], tw))

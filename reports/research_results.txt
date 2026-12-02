@@ -1,0 +1,114 @@
+
+=== 3 core coins | 2016-2022 (used to choose) ===
+                                  $10k became Yearly Worst drop Sharpe
+Rotation: strongest 1 coin         $4,207,954  +155%       -74%   1.60
+Breakout 20/10 day                 $2,797,323  +139%       -43%   2.00
+Trend, equal size                  $2,106,063  +129%       -53%   1.84
+Rotation: strongest 2 coins        $1,725,849  +122%       -57%   1.72
+Trend + vol sizing, aggressive     $1,567,789  +119%       -61%   1.78
+Breakout 50/20 day                 $1,190,555  +110%       -57%   1.76
+Benchmark: hold all coins equally    $785,129   +97%       -88%   1.23
+Rotation: strongest 3 coins          $373,202   +75%       -48%   1.68
+Trend + vol sizing (current bot)     $328,880   +72%       -41%   1.91
+BTC only when > 200-day avg          $280,954   +68%       -71%   1.17
+Benchmark: hold BTC                  $247,404   +64%       -84%   1.03
+Dip-buying (RSI-2)                    $11,350    +2%       -40%   0.21
+
+=== 3 core coins | 2023-2026 (never seen when choosing) ===
+                                  $10k became Yearly Worst drop Sharpe
+Breakout 20/10 day                    $46,156   +48%       -28%   1.36
+Benchmark: hold all coins equally     $39,076   +42%       -63%   0.89
+Benchmark: hold BTC                   $35,895   +39%       -53%   0.93
+Trend + vol sizing, aggressive        $35,583   +38%       -39%   0.98
+Trend, equal size                     $33,093   +36%       -32%   1.02
+BTC only when > 200-day avg           $29,421   +32%       -32%   0.92
+Trend + vol sizing (current bot)      $28,541   +31%       -30%   1.04
+Breakout 50/20 day                    $27,270   +29%       -33%   0.94
+Rotation: strongest 3 coins           $22,151   +23%       -38%   0.73
+Rotation: strongest 2 coins           $19,494   +19%       -48%   0.61
+Rotation: strongest 1 coin            $15,042   +11%       -56%   0.46
+Dip-buying (RSI-2)                    $12,192    +5%       -16%   0.41
+
+=== 3 core coins | whole period ===
+                                   $10k became Yearly Worst drop Sharpe
+Breakout 20/10 day                 $12,911,233   +99%       -44%   1.78
+Trend, equal size                   $6,969,535   +88%       -53%   1.57
+Rotation: strongest 1 coin          $6,329,483   +86%       -81%   1.24
+Trend + vol sizing, aggressive      $5,578,607   +84%       -61%   1.51
+Rotation: strongest 2 coins         $3,364,393   +75%       -57%   1.36
+Breakout 50/20 day                  $3,246,601   +75%       -57%   1.50
+Benchmark: hold all coins equally   $3,079,223   +74%       -88%   1.11
+Trend + vol sizing (current bot)      $938,671   +55%       -41%   1.59
+Benchmark: hold BTC                   $892,411   +54%       -84%   0.98
+Rotation: strongest 3 coins           $826,688   +53%       -48%   1.33
+BTC only when > 200-day avg           $826,605   +53%       -71%   1.07
+Dip-buying (RSI-2)                     $13,838    +3%       -40%   0.25
+
+--- 3 core coins | walk-forward: each January switch to the past-3-year winner ---
+                           picked return
+2019   Rotation: strongest 1 coin   +91%
+2020   Rotation: strongest 1 coin  +189%
+2021           Breakout 50/20 day  +112%
+2022   Rotation: strongest 1 coin   -53%
+2023           Breakout 20/10 day  +162%
+2024           Breakout 20/10 day   +45%
+2025  BTC only when > 200-day avg   -18%
+2026           Breakout 20/10 day    +0%
+Compounded 2019-2026: $10k -> $171,849
+
+=== 25 coins incl. losers | 2016-2022 (used to choose) ===
+                                  $10k became Yearly Worst drop Sharpe
+Rotation: strongest 3 coins        $1,956,027  +127%       -77%   1.41
+Rotation: strongest 2 coins        $1,696,946  +122%       -80%   1.31
+Trend, equal size                  $1,639,872  +120%       -60%   1.66
+Trend + vol sizing, aggressive     $1,633,189  +120%       -54%   1.74
+Breakout 20/10 day                 $1,343,588  +114%       -46%   1.69
+Breakout 50/20 day                   $427,419   +79%       -60%   1.36
+Benchmark: hold all coins equally    $345,331   +73%       -90%   1.06
+BTC only when > 200-day avg          $280,954   +68%       -71%   1.17
+Benchmark: hold BTC                  $247,404   +64%       -84%   1.03
+Trend + vol sizing (current bot)     $231,273   +63%       -31%   1.85
+Rotation: strongest 1 coin           $231,042   +63%       -89%   0.98
+Dip-buying (RSI-2)                    $10,590    +1%       -43%   0.17
+
+=== 25 coins incl. losers | 2023-2026 (never seen when choosing) ===
+                                  $10k became Yearly Worst drop Sharpe
+Benchmark: hold BTC                   $35,895   +39%       -53%   0.93
+Rotation: strongest 2 coins           $29,764   +32%       -77%   0.74
+BTC only when > 200-day avg           $29,421   +32%       -32%   0.92
+Breakout 20/10 day                    $23,308   +24%       -35%   0.84
+Breakout 50/20 day                    $23,287   +24%       -35%   0.84
+Rotation: strongest 1 coin            $18,344   +17%       -89%   0.67
+Benchmark: hold all coins equally     $17,532   +15%       -66%   0.54
+Trend, equal size                     $17,492   +15%       -54%   0.58
+Trend + vol sizing (current bot)      $16,753   +14%       -33%   0.68
+Trend + vol sizing, aggressive        $16,552   +14%       -55%   0.52
+Rotation: strongest 3 coins           $14,738   +10%       -74%   0.49
+Dip-buying (RSI-2)                     $9,502    -1%       -15%  -0.05
+
+=== 25 coins incl. losers | whole period ===
+                                  $10k became Yearly Worst drop Sharpe
+Rotation: strongest 2 coins        $5,050,714   +82%       -90%   1.11
+Breakout 20/10 day                 $3,131,671   +74%       -47%   1.43
+Rotation: strongest 3 coins        $2,882,813   +73%       -88%   1.09
+Trend, equal size                  $2,872,681   +73%       -62%   1.33
+Trend + vol sizing, aggressive     $2,708,788   +72%       -57%   1.35
+Breakout 50/20 day                   $995,344   +56%       -60%   1.19
+Benchmark: hold BTC                  $892,411   +54%       -84%   0.98
+BTC only when > 200-day avg          $826,605   +53%       -71%   1.07
+Benchmark: hold all coins equally    $610,948   +49%       -90%   0.90
+Rotation: strongest 1 coin           $423,821   +44%       -95%   0.86
+Trend + vol sizing (current bot)     $387,842   +42%       -35%   1.46
+Dip-buying (RSI-2)                    $10,063    +0%       -45%   0.11
+
+--- 25 coins incl. losers | walk-forward: each January switch to the past-3-year winner ---
+                              picked return
+2019     Rotation: strongest 2 coins   +97%
+2020     Rotation: strongest 2 coins   +55%
+2021  Trend + vol sizing, aggressive  +152%
+2022     Rotation: strongest 3 coins   -47%
+2023     Rotation: strongest 3 coins   +16%
+2024  Trend + vol sizing, aggressive   +47%
+2025     BTC only when > 200-day avg   -18%
+2026      Rotation: strongest 1 coin   -76%
+Compounded 2019-2026: $10k -> $13,633

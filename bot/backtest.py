@@ -14,7 +14,7 @@ import pandas as pd
 
 from .broker import PaperBroker
 from .config import Config
-from .strategy import PERIODS_PER_YEAR, target_weights
+from .strategy import PERIODS_PER_YEAR, strategy_weights
 
 
 @dataclass
@@ -27,7 +27,9 @@ class BacktestResult:
 
 
 def align(frames: dict[str, pd.DataFrame], col: str) -> pd.DataFrame:
-    df = pd.DataFrame({s: f[col] for s, f in frames.items()}).sort_index()
+    # Zero-volume bars are exchange placeholders (trading halts, delistings):
+    # there was no real price to trade at, so treat them as missing.
+    df = pd.DataFrame({s: f[col].where(f["volume"] > 0) for s, f in frames.items()}).sort_index()
     # bridge short exchange outages only; never fill before a coin is listed
     return df.ffill(limit=3)
 
@@ -41,15 +43,24 @@ def run(name: str, opens: pd.DataFrame, closes: pd.DataFrame, weights: pd.DataFr
     eq, expo, fills = [], [], []
     pending: dict[str, float] | None = None
 
+    last: dict[str, float] = {}
     for ts in idx:
         o = {s: float(v) for s, v in opens.loc[ts].items() if pd.notna(v) and v > 0}
         c = {s: float(v) for s, v in closes.loc[ts].items() if pd.notna(v) and v > 0}
+        # A held coin with no price today (halted / delisted) can't be traded:
+        # it is valued at its last real price and left alone.
+        stuck = {s: last[s] for s, p in broker.positions.items() if p.qty > 0 and s not in c}
         if pending is not None:
-            fills += broker.rebalance(ts.isoformat(), pending, o | {s: c[s] for s in c if s not in o},
-                                      threshold)
-        e = broker.equity(c)
+            px = o | {s: c[s] for s in c if s not in o}
+            tgt = dict(pending)
+            if stuck:
+                w_now = broker.weights(px | stuck)
+                tgt |= {s: w_now[s] for s in stuck}
+            fills += broker.rebalance(ts.isoformat(), tgt, px | stuck, threshold)
+        last.update(c)
+        e = broker.equity(c | stuck)
         eq.append(e)
-        expo.append(sum(broker.weights(c).values()))
+        expo.append(sum(broker.weights(c | stuck).values()))
         pending = {s: float(w) for s, w in weights.loc[ts].items() if s in c}
 
     fdf = pd.DataFrame([f.__dict__ for f in fills])
@@ -91,7 +102,7 @@ def yearly_returns(equity: pd.Series) -> pd.Series:
 # ---------------------------------------------------------------- driver --
 def backtest_all(cfg: Config, frames: dict[str, pd.DataFrame]) -> dict[str, BacktestResult]:
     opens, closes = align(frames, "open"), align(frames, "close")
-    weights = target_weights(closes, cfg.strategy, cfg.timeframe)
+    weights = strategy_weights(closes, cfg.strategy, cfg.timeframe)
     # Start trading once the first asset has finished its warm-up.
     first_trade = closes.index[_warm(closes, cfg)][0]
 
@@ -163,7 +174,7 @@ def plot(results: dict[str, BacktestResult], cfg: Config, path) -> None:
     ax1.set_yscale("log")
     ax1.set_ylabel("Equity (USD, log)")
     ax1.legend(loc="upper left")
-    ax1.set_title(f"Backtest {', '.join(cfg.symbols)}  |  fee {cfg.costs.fee_rate:.2%} + "
+    ax1.set_title(f"Backtest '{cfg.strategy.name}' on {', '.join(s.split('/')[0] for s in cfg.symbols)}  |  fee {cfg.costs.fee_rate:.2%} + "
                   f"slippage {cfg.costs.slippage:.2%} per trade  |  dashed line = out-of-sample start")
     ax2.set_ylabel("Drawdown %")
     ax3.set_ylabel("Exposure %")

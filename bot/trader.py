@@ -22,7 +22,7 @@ import pandas as pd
 from .broker import PaperBroker, append_csv, save_json
 from .config import Config
 from .data import fetch_recent, make_exchange
-from .strategy import explain_latest, latest_targets
+from .strategy import describe, latest_targets
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ class PaperTrader:
         return list(dict.fromkeys([*self.cfg.symbols, *held]))
 
     def _closes(self, symbols: list[str]) -> pd.DataFrame:
-        bars = self.cfg.strategy.warmup + 20
+        bars = self.cfg.strategy.warmup + 200   # extra history so the breakout in/out state is settled
         frames = {s: fetch_recent(self.exchange, s, self.cfg.timeframe, bars)["close"] for s in symbols}
         return pd.DataFrame(frames).sort_index()
 
@@ -174,9 +174,9 @@ class PaperTrader:
         if not any(p.qty > 0 for p in broker.positions.values()):
             lines.append("(flat: no open positions)")
         closes = self._closes([s for s in self.cfg.symbols])
-        lines += ["", "Current signal (from last closed bar):",
-                  explain_latest(closes, self.cfg.strategy, self.cfg.timeframe)
-                  .to_string(float_format=lambda v: f"{v:,.3f}"),
+        lines += ["", f"Current signal ({self.cfg.strategy.name}, last closed bar):",
+                  describe(closes, self.cfg.strategy, self.cfg.timeframe)
+                  .to_string(float_format=lambda v: f"{v:,.4g}"),
                   "", "Target weights now: " + ", ".join(
                       f"{k} {v:.1%}" for k, v in latest_targets(
                           closes, self.cfg.strategy, self.cfg.timeframe).items())]

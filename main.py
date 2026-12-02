@@ -56,32 +56,37 @@ def cmd_robustness(cfg, args) -> None:
     """Does the edge survive other reasonable settings and higher fees?
     A strategy that only works at one exact parameter set is curve-fitted."""
     frames = load_universe(cfg, refresh=not args.offline)
-    lookback_sets = {"fast 5-50": (5, 10, 20, 50), "default 10-200": (10, 20, 50, 100, 200),
-                     "slow 50-200": (50, 100, 150, 200), "single SMA100": (100,)}
+    if cfg.strategy.name == "breakout":
+        variants = {f"{e}/{x} days": dict(entry_days=e, exit_days=x)
+                    for e, x in ((10, 5), (15, 7), (20, 10), (25, 12), (30, 15), (40, 20), (55, 20))}
+    else:
+        variants = {f"{name}, vol {tv}": dict(lookbacks=lbs, target_vol=tv)
+                    for (name, lbs), tv in product(
+                        {"fast 5-50": (5, 10, 20, 50), "default 10-200": (10, 20, 50, 100, 200),
+                         "slow 50-200": (50, 100, 150, 200)}.items(), (0.3, 0.5, 0.8))}
     rows = []
-    for (lb_name, lbs), tv, fee in product(lookback_sets.items(), (0.3, 0.5, 0.8),
-                                           (0.001, 0.004, 0.008)):
-        c = cfg.with_strategy(lookbacks=lbs, target_vol=tv).with_costs(fee_rate=fee)
+    for (label, kw), fee in product(variants.items(), (0.001, 0.004, 0.008)):
+        c = cfg.with_strategy(**kw).with_costs(fee_rate=fee)
         res = backtest_all(c, frames)
         t = summary_table(res, c)
+        bh = [k for k in res if k.startswith("Buy")][0]
         for seg in ("Full", "Out-of-sample"):
-            s, b = t.loc[(seg, "Strategy")], t.loc[(seg, [k for k in res if k.startswith("Buy")][0])]
-            rows.append({"lookbacks": lb_name, "target_vol": tv, "fee": f"{fee:.1%}", "period": seg,
+            s, b = t.loc[(seg, "Strategy")], t.loc[(seg, bh)]
+            rows.append({"settings": label, "fee": f"{fee:.1%}", "period": seg,
                          "CAGR": s["CAGR"], "Sharpe": s["Sharpe"], "MaxDD": s["Max drawdown"],
-                         "B&H CAGR": b["CAGR"], "B&H Sharpe": b["Sharpe"], "B&H MaxDD": b["Max drawdown"]})
-        log.info("done %s tv=%.1f fee=%.3f", lb_name, tv, fee)
+                         "B&H CAGR": b["CAGR"], "B&H MaxDD": b["Max drawdown"]})
+        log.info("done %s fee=%.3f", label, fee)
     df = pd.DataFrame(rows)
     out = cfg.path("reports")
     out.mkdir(exist_ok=True)
     df.to_csv(out / "robustness.csv", index=False)
     pd.set_option("display.width", 200)
     for seg in ("Full", "Out-of-sample"):
-        print(f"\n=== {seg} ===")
+        print(f"\n=== {cfg.strategy.name} | {seg} ===")
         d = df[df.period == seg].drop(columns="period").copy()
         for c in ("CAGR", "MaxDD", "B&H CAGR", "B&H MaxDD"):
             d[c] = d[c].map(lambda v: f"{v:+.1%}")
-        for c in ("Sharpe", "B&H Sharpe"):
-            d[c] = d[c].map(lambda v: f"{v:.2f}")
+        d["Sharpe"] = d["Sharpe"].map(lambda v: f"{v:.2f}")
         print(d.to_string(index=False))
     print(f"\nWrote {out / 'robustness.csv'}")
 
@@ -89,6 +94,8 @@ def cmd_robustness(cfg, args) -> None:
 def cmd_paper(cfg, args) -> None:
     from bot.trader import PaperTrader
     trader = PaperTrader(cfg)
+    if args.force:          # e.g. after switching strategy: rebalance on the current bar now
+        trader.state["last_bar"] = None
     if args.once:
         for attempt in range(1, 4):       # ride out brief exchange/network hiccups
             try:
@@ -100,6 +107,8 @@ def cmd_paper(cfg, args) -> None:
                 log.warning("Cycle failed (%s); retrying in %ds", exc, 30 * attempt)
                 time.sleep(30 * attempt)
                 trader = PaperTrader(cfg)
+                if args.force:
+                    trader.state["last_bar"] = None
     else:
         try:
             trader.run_forever()
@@ -149,6 +158,8 @@ def main(argv=None) -> None:
         sp.set_defaults(fn=fn)
     sp = sub.add_parser("paper", help="run the live paper trader")
     sp.add_argument("--once", action="store_true", help="run a single cycle and exit")
+    sp.add_argument("--force", action="store_true",
+                    help="rebalance now even if this bar was already traded (use after changing strategy)")
     sp.set_defaults(fn=cmd_paper)
     sub.add_parser("status", help="show paper account").set_defaults(fn=cmd_status)
     sub.add_parser("dashboard", help="write the status block at the top of README.md"

@@ -6,9 +6,9 @@ from bot.backtest import run
 from bot.broker import PaperBroker
 from bot.config import Config, StrategyParams
 from bot.data import drop_unclosed
-from bot.strategy import target_weights
+from bot.strategy import breakout_weights, describe, target_weights
 
-P = StrategyParams(lookbacks=(5, 10, 20), vol_span=10, target_vol=0.5,
+P = StrategyParams(name="trend", lookbacks=(5, 10, 20), vol_span=10, target_vol=0.5,
                    max_asset_weight=1.0, max_gross=1.0, rebalance_threshold=0.0)
 
 
@@ -32,7 +32,7 @@ def test_strategy_has_no_lookahead():
 
 def test_weights_respect_caps():
     _, closes = synthetic(symbols=("A/USD", "B/USD", "C/USD"))
-    p = StrategyParams(lookbacks=(5, 10), vol_span=10, target_vol=5.0, max_asset_weight=0.4,
+    p = StrategyParams(name="trend", lookbacks=(5, 10), vol_span=10, target_vol=5.0, max_asset_weight=0.4,
                        max_gross=1.0)
     w = target_weights(closes, p)
     assert (w >= 0).all().all()
@@ -128,3 +128,63 @@ def test_readme_status_block_is_replaced_not_duplicated(tmp_path):
     update_readme(r, f"{START}\ntwo\n{END}")
     text = r.read_text()
     assert text.count(START) == 1 and "two" in text and "one" not in text and "Docs here." in text
+
+
+def test_small_positions_still_open_in_many_coin_portfolio():
+    """25 coins x 4% each: every slice is under the 5% fee threshold, but
+    positions must still be opened (bug found in the 25-coin research run)."""
+    b = PaperBroker(cash=10_000, fee_rate=0.0, slippage=0.0)
+    syms = [f"C{i}" for i in range(25)]
+    fills = b.rebalance("t0", {s: 0.04 for s in syms}, {s: 1.0 for s in syms}, threshold=0.05)
+    assert len(fills) == 25
+    # a 1% drift on a 4% position (25% of its size) is not traded...
+    n = b.n_trades
+    b.rebalance("t1", {s: 0.041 for s in syms}, {s: 1.0 for s in syms}, threshold=0.05)
+    assert b.n_trades == n
+
+
+def test_halted_coin_is_held_at_last_price_and_not_traded():
+    idx = pd.date_range("2021-01-01", periods=5, freq="D", tz="UTC")
+    closes = pd.DataFrame({"X/USD": [10.0, 10.0, np.nan, np.nan, 12.0],
+                           "Y/USD": [5.0, 5.0, 5.0, 5.0, 5.0]}, index=idx)
+    opens = closes.copy()
+    weights = pd.DataFrame({"X/USD": [1.0, 0.0, 0.0, 0.0, 0.0], "Y/USD": 0.0}, index=idx)
+    cfg = Config(starting_cash=1_000.0).with_costs(fee_rate=0.0, slippage=0.0)
+    res = run("t", opens, closes, weights, cfg, threshold=0.0)
+    # bought X on day 1; sell signal arrives while X is halted -> can't sell until day 4
+    assert list(res.equity.round(6)) == [1000.0, 1000.0, 1000.0, 1000.0, 1200.0]
+    sells = res.fills[res.fills.side == "sell"]
+    assert len(sells) == 1 and sells.iloc[0]["ts"] == idx[4].isoformat()
+
+
+B = StrategyParams(name="breakout", entry_days=20, exit_days=10, min_history=50)
+
+
+def test_breakout_has_no_lookahead():
+    _, closes = synthetic(n=400, seed=5)
+    full = breakout_weights(closes, B)
+    for t in (80, 150, 260, 399):
+        partial = breakout_weights(closes.iloc[: t + 1], B)
+        pd.testing.assert_series_equal(partial.iloc[-1], full.iloc[t], check_names=False)
+
+
+def test_breakout_live_window_matches_full_history():
+    """The live bot only downloads warmup+200 bars; it must reach the same
+    decision as the backtest, which sees the whole history."""
+    _, closes = synthetic(n=900, seed=9)
+    full = breakout_weights(closes, B)
+    window = B.warmup + 200
+    for t in range(window, 900, 37):
+        live = breakout_weights(closes.iloc[t + 1 - window: t + 1], B)
+        pd.testing.assert_series_equal(live.iloc[-1], full.iloc[t], check_names=False)
+
+
+def test_breakout_rules_on_a_known_path():
+    idx = pd.date_range("2022-01-01", periods=8, freq="D", tz="UTC")
+    c = pd.DataFrame({"X/USD": [10, 11, 12, 13, 12, 11, 9, 10.0]}, index=idx)
+    p = StrategyParams(name="breakout", entry_days=2, exit_days=2, min_history=1)
+    w = breakout_weights(c, p)["X/USD"].tolist()
+    # in once the close beats the prior 2 closes (bar 2), out when it drops below the prior 2 (bar 5)
+    assert w == [0, 0, 0.5, 0.5, 0.5, 0, 0, 0]   # 0.5 = default per-coin cap
+    d = describe(c, p)
+    assert d.loc["X/USD", "signal"].startswith("out, buys above")

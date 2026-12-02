@@ -13,12 +13,23 @@ timeframe = "1d"       # bar size the strategy runs on (designed for 1d)
 symbols = ["BTC/USD", "ETH/USD", "SOL/USD"]
 
 [strategy]
-# Trend-following ensemble with volatility targeting (see README).
-# Signal per asset = fraction of lookbacks where close > SMA(lookback).
+# Which strategy trades the account: "breakout" (default) or "trend".
+# Both are explained in bot/strategy.py and compared in research.py.
+name = "breakout"
+
+# breakout: buy when the daily close beats the highest close of the previous
+# entry_days, sell when it falls below the lowest close of the previous exit_days.
+entry_days = 20
+exit_days = 10
+min_history = 200          # a coin needs this many days of history before it can be traded
+
+# trend: fraction of moving averages (lookbacks) the price is above,
+# scaled by volatility.
 lookbacks = [10, 20, 50, 100, 200]
-# Annualised volatility each asset's slice is scaled toward.
-target_vol = 0.50
-vol_span = 30              # EWMA span (bars) for realised volatility
+target_vol = 0.50          # trend: annualised volatility each coin's slice is scaled toward
+vol_span = 30              # trend: EWMA span (bars) for realised volatility
+
+# both strategies
 max_asset_weight = 0.50    # cap on any single asset, fraction of equity
 max_gross = 1.00           # total exposure cap (1.0 = no leverage)
 rebalance_threshold = 0.05 # skip trades smaller than 5% of equity (fee control)
