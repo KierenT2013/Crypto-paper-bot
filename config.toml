@@ -1,0 +1,40 @@
+# Crypto paper-trading bot configuration.
+# Nothing in this file is a secret: the bot only reads public market data
+# and never places real orders.
+
+[exchange]
+# Any ccxt exchange id that serves public OHLCV + tickers, e.g.
+# "coinbaseexchange", "kraken", "binance", "bitstamp", "okx".
+id = "coinbaseexchange"
+quote = "USD"          # quote currency of the symbols below
+timeframe = "1d"       # bar size the strategy runs on (designed for 1d)
+
+[universe]
+symbols = ["BTC/USD", "ETH/USD", "SOL/USD"]
+
+[strategy]
+# Trend-following ensemble with volatility targeting (see README).
+# Signal per asset = fraction of lookbacks where close > SMA(lookback).
+lookbacks = [10, 20, 50, 100, 200]
+# Annualised volatility each asset's slice is scaled toward.
+target_vol = 0.50
+vol_span = 30              # EWMA span (bars) for realised volatility
+max_asset_weight = 0.50    # cap on any single asset, fraction of equity
+max_gross = 1.00           # total exposure cap (1.0 = no leverage)
+rebalance_threshold = 0.05 # skip trades smaller than 5% of equity (fee control)
+
+[costs]
+fee_rate = 0.0010   # 0.10% per side. Coinbase retail taker is far higher: set to your real tier.
+slippage = 0.0005   # 0.05% adverse price on every fill
+
+[paper]
+starting_cash = 10000.0
+state_file = "state/paper_state.json"
+trades_file = "state/paper_trades.csv"
+equity_file = "state/paper_equity.csv"
+poll_seconds = 300         # how often the live loop wakes to check for a new bar / mark equity
+
+[backtest]
+start = "2016-01-01"
+oos_start = "2023-01-01"   # results from here on are reported separately as out-of-sample
+cache_dir = "data"
