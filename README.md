@@ -4,13 +4,13 @@
 
 ## Paper account
 
-_Updated 2026-12-02 07:30 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
+_Updated 2026-12-03 02:19 UTC · runs automatically every day after 00:00 UTC · simulated money only, no real trades_
 
 | | |
 |---|---|
 | **Balance** | **$9,965.01** |
 | Profit / loss | -$34.99 (-0.35%) |
-| If you'd just held BTC | +0.01% |
+| If you'd just held BTC | -0.65% |
 | Long / short | 0% / 0% of balance |
 | Drop from peak | -0.3% |
 | Trades · fees | 6 · $15.79 |
@@ -26,9 +26,9 @@ _Strategy: breakout._ Buys a coin when it closes above its highest close of the 
 
 | Coin | Price | Signal | Target |
 |---|--:|---|--:|
-| BTC | $59,769 | out, buys above $71,370 | 0% |
-| ETH | $1,664 | out, buys above $2,017 | 0% |
-| SOL | $72.37 | out, buys above $81.62 | 0% |
+| BTC | $59,373 | out, buys above $65,315 | 0% |
+| ETH | $1,663 | out, buys above $1,928 | 0% |
+| SOL | $71.13 | out, buys above $78.11 | 0% |
 
 ### Recent trades
 
