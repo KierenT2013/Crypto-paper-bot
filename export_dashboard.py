@@ -65,11 +65,18 @@ def main() -> None:
     equity = []
     if ef.exists():
         e = pd.read_csv(ef, parse_dates=["ts"])
-        b0 = e["bench_price"].dropna().iloc[0] if e["bench_price"].notna().any() else None
+        # same BTC starting price as the "Holding BTC instead" figure
+        b0 = sp or (e["bench_price"].dropna().iloc[0] if e["bench_price"].notna().any() else None)
         for row in e.itertuples():
             equity.append({"time": row.ts.isoformat(), "balance": r(row.equity, 2),
                            "btc_hold": r(start * row.bench_price / b0, 2) if b0 and pd.notna(row.bench_price) else None,
-                           "invested_pct": r(row.exposure, 4)})
+                           "invested_pct": r(row.exposure, 4), "live": False})
+
+    # Final point at live prices, so the chart ends where the summary cards are.
+    if equity and sp:
+        equity.append({"time": now.isoformat(timespec="seconds"), "balance": r(eq, 2),
+                       "btc_hold": r(start * prices[bench] / sp, 2),
+                       "invested_pct": r(sum(abs(v) for v in w.values()), 4), "live": True})
 
     positions = []
     for s, pos in broker.open_positions().items():
@@ -119,10 +126,17 @@ def main() -> None:
                                  "btc_drop": r(br["Max drawdown"]), "btc_sharpe": r(br["Sharpe"], 2)})
 
     y = pd.read_csv(rep / "backtest_yearly.csv", index_col=0)
-    backtest_yearly = [{"year": str(int(idx)), "bot": r(row["Strategy"]), "btc": r(row["Buy & hold BTC"])}
+    be = pd.read_csv(rep / "backtest_equity.csv", index_col=0, parse_dates=True)
+    last_day = be.index[-1]
+
+    def year_label(yr: int) -> str:     # a year the backtest data doesn't finish is marked as partial
+        if yr == last_day.year and (last_day.month, last_day.day) != (12, 31):
+            return f"{yr} (to {last_day.strftime('%b')} {last_day.day})"
+        return str(yr)
+
+    backtest_yearly = [{"year": year_label(int(idx)), "bot": r(row["Strategy"]), "btc": r(row["Buy & hold BTC"])}
                        for idx, row in y.iterrows()]
 
-    be = pd.read_csv(rep / "backtest_equity.csv", index_col=0, parse_dates=True)
     wk = be.resample("W").last().dropna(how="all")
     backtest_equity = [{"date": d.strftime("%Y-%m-%d"), "bot": r(row["Strategy"], 0),
                         "btc": r(row["Buy & hold BTC"], 0)} for d, row in wk.iterrows()]
