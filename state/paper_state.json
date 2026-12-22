@@ -1,7 +1,7 @@
 {
   "created": "2026-12-02T06:35:36+00:00",
   "starting_cash": 10000.0,
-  "last_bar": "2026-12-20T00:00:00+00:00",
+  "last_bar": "2026-12-21T00:00:00+00:00",
   "broker": {
     "cash": 9965.006566335356,
     "fee_rate": 0.001,
@@ -21,15 +21,15 @@
     "SOL/USD": 0.0
   },
   "last_prices": {
-    "BTC/USD": 45857.42,
-    "ETH/USD": 1515.81,
-    "SOL/USD": 58.68
+    "BTC/USD": 44997.64,
+    "ETH/USD": 1484.31,
+    "SOL/USD": 57.8
   },
   "start_prices": {
     "BTC/USD": 59762.0,
     "ETH/USD": 1665.61,
     "SOL/USD": 72.2
   },
-  "last_update": "2026-12-21T01:25:52+00:00",
-  "last_borrow_charge": "2026-12-21T01:25:52+00:00"
+  "last_update": "2026-12-22T00:58:03+00:00",
+  "last_borrow_charge": "2026-12-22T00:58:03+00:00"
 }
