@@ -1,40 +1,44 @@
 {
   "created": "2026-12-02T06:35:36+00:00",
   "starting_cash": 10000.0,
-  "last_bar": "2026-12-29T00:00:00+00:00",
+  "last_bar": "2026-12-30T00:00:00+00:00",
   "broker": {
-    "cash": 6638.353546772643,
+    "cash": 3284.3869351777603,
     "fee_rate": 0.001,
     "slippage": 0.0005,
     "positions": {
       "ETH/USD": {
         "qty": 2.092627104456013,
         "avg_cost": 1588.1136599999998
+      },
+      "BTC/USD": {
+        "qty": 0.06582294017352609,
+        "avg_cost": 50903.469014999995
       }
     },
-    "fees_paid": 19.094928669689857,
-    "realized_pnl": -38.316763354520425,
-    "n_trades": 7,
-    "turnover": 19094.928669689856,
+    "fees_paid": 22.44554466528914,
+    "realized_pnl": -41.66737935011971,
+    "n_trades": 8,
+    "turnover": 22445.54466528914,
     "borrow_paid": 0.020975964330869772
   },
-  "last_equity": 9858.571840193734,
-  "peak_equity": 10000.0,
+  "last_equity": 10041.79948775258,
+  "peak_equity": 10041.79948775258,
   "last_targets": {
-    "BTC/USD": 0.0,
+    "BTC/USD": 0.3333333333333333,
     "ETH/USD": 0.3333333333333333,
     "SOL/USD": 0.0
   },
   "last_prices": {
-    "BTC/USD": 48102.82,
-    "ETH/USD": 1538.84,
-    "SOL/USD": 59.42
+    "BTC/USD": 50878.03,
+    "ETH/USD": 1628.8,
+    "SOL/USD": 61.31
   },
   "start_prices": {
     "BTC/USD": 59762.0,
     "ETH/USD": 1665.61,
     "SOL/USD": 72.2
   },
-  "last_update": "2026-12-30T00:57:41+00:00",
-  "last_borrow_charge": "2026-12-30T00:57:41+00:00"
+  "last_update": "2026-12-31T00:54:57+00:00",
+  "last_borrow_charge": "2026-12-31T00:54:57+00:00"
 }
